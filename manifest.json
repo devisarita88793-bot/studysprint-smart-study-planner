@@ -1,0 +1,18 @@
+{
+  "name": "StudySprint - Smart Study Planner",
+  "short_name": "StudySprint",
+  "description": "A smart, offline-friendly study planner for focused learners.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7fb",
+  "theme_color": "#6957e8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
