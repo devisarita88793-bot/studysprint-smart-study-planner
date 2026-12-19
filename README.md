@@ -45,6 +45,11 @@ StudySprint is a responsive, mobile-first study planner that helps learners reco
 2. Open `index.html` in a modern browser. No installation, build, server, or API key is required.
 3. For GitHub Pages, publish the repository's root (or the folder containing these files) as the Pages site. The app uses `localStorage` on each visitor's device.
 
+## Submission links
+
+- **Repository:** https://github.com/devisarita88793-bot/studysprint-smart-study-planner
+- **Live preview:** configure GitHub Pages from **Settings → Pages → Source: GitHub Actions**. The included workflow will deploy `main` automatically.
+
 The page loads Tailwind CSS, Google Fonts, and Chart.js from their public CDNs, so an internet connection is needed for those assets. Core data entry and storage are handled locally in the browser.
 
 ## Project files
