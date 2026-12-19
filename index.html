@@ -11,21 +11,23 @@
   <meta name="description" content="A calm, smart planner for building consistent study habits.">
   <title>StudySprint — Smart Study Planner</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" href="owl.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="owl.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ["DM Sans", "sans-serif"], display: ["Manrope", "sans-serif"] },
-          colors: { ink: "#18232e", muted: "#788491", brand: "#6558e8", mint: "#21a886" }
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["DM Sans", "sans-serif"], display: ["Manrope", "sans-serif"] },
+            colors: { ink: "#18232e", muted: "#788491", brand: "#6558e8", mint: "#21a886" }
+          }
         }
-      }
-    };
+      };
+    }
   </script>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
@@ -35,7 +37,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand-lockup" href="#" aria-label="StudySprint home">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <img class="brand-owl" src="owl.svg" alt="">
         <span class="font-display text-lg font-extrabold tracking-tight">study<span class="text-brand">sprint</span></span>
       </a>
       <div class="sidebar-caption">YOUR WORKSPACE</div>
@@ -44,6 +46,7 @@
         <a class="nav-link" href="#log-session"><span class="nav-icon">＋</span> Log a session</a>
         <a class="nav-link" href="#history"><span class="nav-icon">▤</span> Study history</a>
         <a class="nav-link" href="#focus"><span class="nav-icon">◉</span> Focus timer</a>
+        <button class="nav-link settings-nav" type="button" data-open-settings><span class="nav-icon">⚙</span> Profile & settings</button>
       </nav>
       <div class="sidebar-note">
         <div class="note-spark">✦</div>
@@ -52,7 +55,7 @@
         <div class="note-doodle" aria-hidden="true">↗</div>
       </div>
       <div class="profile-chip">
-        <div class="avatar">S</div>
+        <div class="avatar" id="profile-avatar">A</div>
         <div><p class="text-sm font-bold">Anjali's study space</p><p class="text-xs text-muted">Your progress, stored privately</p></div>
       </div>
     </aside>
@@ -68,12 +71,14 @@
           <button class="utility-button" id="load-demo" type="button" title="Load demo data">Load Demo</button>
           <button class="utility-button danger" id="clear-all" type="button" title="Clear all study data">Clear All</button>
           <button class="utility-button install-button hidden" id="install-app" type="button">Install app</button>
+          <button class="icon-button settings-trigger" type="button" data-open-settings aria-label="Open profile and settings">⚙</button>
           <button class="icon-button" id="reset-data" type="button" title="Reset sample data" aria-label="Reset sample data">Reset</button>
           <div class="today-pill"><span class="live-dot"></span><span id="header-date"></span></div>
         </div>
       </header>
 
       <section class="welcome-banner" aria-labelledby="welcome-title">
+        <div class="festival-watermark hidden" id="festival-watermark" aria-live="polite"></div>
         <div class="welcome-copy">
           <p class="welcome-kicker"><span class="welcome-spark">✦</span> YOUR SPACE TO MAKE IT HAPPEN</p>
           <h2 class="font-display" id="welcome-title">One focused session<br><span>can change your day.</span></h2>
@@ -189,6 +194,16 @@
         </article>
       </section>
 
+      <section class="calendar-section panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">YOUR STUDY CALENDAR</p><h2 class="font-display text-lg font-extrabold">Plan your month</h2></div>
+          <div class="calendar-controls"><button type="button" id="calendar-prev" aria-label="Previous month">‹</button><strong id="calendar-month-label"></strong><button type="button" id="calendar-next" aria-label="Next month">›</button></div>
+        </div>
+        <div class="calendar-legend"><span><i class="legend-study"></i> Study session</span><span><i class="legend-festival"></i> Festival</span><span><i class="legend-revision"></i> Revision due</span></div>
+        <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Study and festival calendar"></div>
+        <div class="festival-note" id="calendar-festival-note" aria-live="polite">Festival days are highlighted in the calendar.</div>
+      </section>
+
       <section class="content-grid">
         <article class="panel form-panel" id="log-session">
           <div class="panel-heading">
@@ -253,11 +268,59 @@
       <footer class="page-footer"><span>Made for steady progress <span class="text-brand">✦</span></span><span>Your study data stays on this device.</span></footer>
     </main>
   </div>
+  <section class="welcome-screen" id="welcome-screen" aria-modal="true" role="dialog" aria-labelledby="welcome-screen-title">
+    <div class="welcome-screen-glow"></div>
+    <div class="welcome-screen-card">
+      <div class="welcome-logo-frame"><img src="owl.svg" alt="StudySprint owl mascot" class="welcome-owl"></div>
+      <div class="splash-festival hidden" id="splash-festival" aria-live="polite"></div>
+      <p class="welcome-screen-kicker">YOUR PERSONAL STUDY SPACE</p>
+      <h1 id="welcome-screen-title">A brighter way<br>to make progress.</h1>
+      <p class="welcome-screen-copy">A little focus today. A lot more confidence tomorrow.</p>
+      <button type="button" id="enter-app" class="welcome-enter">Let’s get started <span aria-hidden="true">→</span></button>
+      <button type="button" class="welcome-settings" data-open-settings>Set up my profile first</button>
+      <span class="welcome-screen-foot">PRIVATE BY DESIGN · YOUR DATA STAYS ON THIS DEVICE</span>
+    </div>
+  </section>
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Profile & settings</h2></div>
+      <button type="button" class="dialog-close" data-close-settings aria-label="Close settings">×</button>
+    </div>
+    <form id="settings-form">
+      <label class="settings-label" for="profile-name">Your name</label>
+      <input class="settings-input" id="profile-name" type="text" maxlength="32" placeholder="What should we call you?" required>
+      <label class="settings-label" for="new-subject">Your subjects</label>
+      <div class="subject-settings-list" id="subject-settings-list"></div>
+      <div class="add-subject-row"><input class="settings-input" id="new-subject" type="text" maxlength="40" placeholder="Add another subject"><button type="button" id="add-subject" class="button button-quiet">＋ Add</button></div>
+      <label class="settings-label" for="custom-festival-name">Add a festival to your calendar</label>
+      <div class="add-subject-row"><input class="settings-input" id="custom-festival-name" type="text" maxlength="36" placeholder="Festival name"><input class="settings-input" id="custom-festival-date" type="date" aria-label="Festival date"><button type="button" id="add-festival" class="button button-quiet">＋</button></div>
+      <div class="custom-festival-list" id="custom-festival-list"></div>
+      <label class="settings-label" for="reminder-time">Daily study reminder</label>
+      <div class="reminder-setting"><input id="reminder-enabled" type="checkbox"><div><strong>Remind me about my weekly goal</strong><span>Notification works while StudySprint is open.</span></div></div>
+      <input class="settings-input reminder-time" id="reminder-time" type="time" value="18:00" aria-label="Daily reminder time">
+      <p class="settings-privacy-note">Notifications require your browser's permission. A browser-only app cannot send reminders while fully closed.</p>
+      <p class="settings-feedback" id="settings-feedback" aria-live="polite"></p>
+      <div class="settings-actions"><button type="submit" class="button button-primary">Save settings</button><button type="button" class="button button-quiet" id="exit-to-welcome">Exit to welcome</button></div>
+    </form>
+    <div class="privacy-box">
+      <h3>Privacy & data</h3>
+      <p>No account or server is used. Your name, subjects and study records stay in this browser’s local storage. “Exit to welcome” is not a secure logout; use “Forget profile and local data” to remove them.</p>
+      <button type="button" id="privacy-link" class="privacy-link">Read privacy details</button>
+      <button type="button" id="forget-profile" class="privacy-link danger-link">Forget profile and local data</button>
+    </div>
+  </dialog>
+  <dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
+    <div class="dialog-heading"><h2 id="privacy-title">Privacy policy</h2><button type="button" class="dialog-close" data-close-privacy aria-label="Close privacy details">×</button></div>
+    <p>StudySprint runs in your browser. Your profile name, chosen subjects, study sessions, goals and exam date are stored only in this browser’s local storage. They are not sent to StudySprint servers.</p>
+    <p>Clearing browser site data removes these records. “Forget profile and local data” removes StudySprint’s saved profile and study records from this browser. Public libraries such as Chart.js may load from their CDN when online.</p>
+    <button type="button" class="button button-primary" data-close-privacy>Got it</button>
+  </dialog>
   <nav class="mobile-nav" aria-label="Quick navigation">
     <a class="mobile-nav-link active" href="#overview"><span>⌂</span>Home</a>
     <a class="mobile-nav-link" href="#log-session"><span>＋</span>Log</a>
     <a class="mobile-nav-link" href="#history"><span>▤</span>History</a>
     <a class="mobile-nav-link" href="#focus"><span>◉</span>Focus</a>
+    <button class="mobile-nav-link mobile-settings" type="button" data-open-settings><span>⚙</span>Settings</button>
   </nav>
 </body>
 </html>

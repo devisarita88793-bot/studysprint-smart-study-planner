@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title">
+  <title id="title">StudySprint owl</title>
+  <defs>
+    <linearGradient id="body" x1="25" y1="25" x2="210" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#8172F2"/><stop offset="1" stop-color="#5143C6"/></linearGradient>
+    <linearGradient id="belly" x1="65" y1="100" x2="185" y2="205" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF8"/><stop offset="1" stop-color="#FFE7CC"/></linearGradient>
+    <filter id="shadow" x="12" y="12" width="216" height="222" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#271D71" flood-opacity=".2"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M47 75 37 31l46 22a78 78 0 0 1 74 0l46-22-10 45a80 80 0 1 1-146-1Z" fill="url(#body)" stroke="#4E41BC" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M62 145c0-38 25-66 58-66s58 28 58 66-25 66-58 66-58-28-58-66Z" fill="url(#belly)"/>
+    <path d="M61 102c0-24 18-43 41-43s41 19 41 43-18 43-41 43-41-19-41-43Z" fill="#FFF9EC" stroke="#E8DFFB" stroke-width="4"/>
+    <path d="M97 102c0-24 18-43 41-43s41 19 41 43-18 43-41 43-41-19-41-43Z" fill="#FFF9EC" stroke="#E8DFFB" stroke-width="4"/>
+    <ellipse cx="102" cy="104" rx="18" ry="22" fill="#252343"/><ellipse cx="137" cy="104" rx="18" ry="22" fill="#252343"/>
+    <circle cx="108" cy="97" r="6" fill="#FFF"/><circle cx="143" cy="97" r="6" fill="#FFF"/>
+    <path d="m120 117 13 14h-26l13-14Z" fill="#F2A64E"/>
+    <path d="m87 199 20 1-9 13H80l7-14Zm45 1 20-1 7 14h-18l-9-13Z" fill="#F2A64E" stroke="#D98C3D" stroke-width="3" stroke-linejoin="round"/>
+    <path d="m69 157 27 8m-31 6 27 7m53-21 27-8m-23 23 27-7" stroke="#E9B978" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <path d="m186 46 5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1 5-11Z" fill="#FFC56F"/>
+</svg>

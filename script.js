@@ -2,8 +2,28 @@
   "use strict";
 
   const STORAGE_KEY = "studysprint-data-v1";
-  const SUBJECTS = ["Maths", "Science", "English", "History", "Computer"];
+  const BASE_SUBJECTS = ["Maths", "Science", "English", "History", "Computer"];
   const COLORS = ["#8273ef", "#32b895", "#f0a94f", "#e27691", "#58a4df", "#a778bd", "#7d9a64"];
+  const FIXED_FESTIVALS = {
+    "01-01": { name: "New Year", emoji: "🎉" },
+    "01-14": { name: "Makar Sankranti", emoji: "🪁" },
+    "01-26": { name: "Republic Day", emoji: "🇮🇳" },
+    "03-08": { name: "International Women's Day", emoji: "🌷" },
+    "04-14": { name: "Baisakhi", emoji: "🌾" },
+    "08-15": { name: "Independence Day", emoji: "🇮🇳" },
+    "09-05": { name: "Teachers' Day", emoji: "📚" },
+    "10-02": { name: "Gandhi Jayanti", emoji: "🕊️" },
+    "11-14": { name: "Children's Day", emoji: "🎈" },
+    "12-25": { name: "Christmas", emoji: "🎄" }
+  };
+  const YEAR_FESTIVALS = {
+    "2026-03-04": { name: "Holi", emoji: "🎨" },
+    "2026-10-20": { name: "Dussehra", emoji: "🏹" },
+    "2026-11-08": { name: "Diwali", emoji: "🪔" },
+    "2027-03-22": { name: "Holi", emoji: "🎨" },
+    "2027-10-09": { name: "Dussehra", emoji: "🏹" },
+    "2027-10-29": { name: "Diwali", emoji: "🪔" }
+  };
   const $ = (selector) => document.querySelector(selector);
   const today = () => {
     const date = new Date();
@@ -18,6 +38,10 @@
   const sampleData = () => ({
     goalHours: 10,
     examDate: "",
+    profileName: "",
+    customSubjects: [],
+    reminders: { enabled: false, time: "18:00", lastSent: "" },
+    festivals: [],
     sessions: [
       { id: "sample-maths", date: shiftDate(0), subject: "Maths", minutes: 45, confidence: 3 },
       { id: "sample-science", date: shiftDate(-4), subject: "Science", minutes: 60, confidence: 2 },
@@ -38,6 +62,14 @@
       return {
         goalHours: Number.isFinite(parsed.goalHours) && parsed.goalHours > 0 ? parsed.goalHours : 10,
         examDate: typeof parsed.examDate === "string" ? parsed.examDate : "",
+        profileName: typeof parsed.profileName === "string" ? parsed.profileName : "",
+        customSubjects: Array.isArray(parsed.customSubjects) ? parsed.customSubjects.filter((subject) => typeof subject === "string") : [],
+        reminders: {
+          enabled: Boolean(parsed.reminders?.enabled),
+          time: /^\d{2}:\d{2}$/.test(parsed.reminders?.time || "") ? parsed.reminders.time : "18:00",
+          lastSent: typeof parsed.reminders?.lastSent === "string" ? parsed.reminders.lastSent : ""
+        },
+        festivals: Array.isArray(parsed.festivals) ? parsed.festivals.filter((festival) => festival && typeof festival.date === "string" && typeof festival.name === "string") : [],
         sessions: parsed.sessions.filter((session) => session && typeof session.id === "string")
       };
     } catch (error) {
@@ -59,6 +91,8 @@
   let timerRunning = false;
   let timerCompletedStudyMinutes = 0;
   let installPrompt = null;
+  let calendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let pendingFestival = null;
 
   const persist = () => {
     try {
@@ -84,6 +118,14 @@
   const sessionsNewestFirst = () => [...state.sessions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const hours = (minutes) => (minutes / 60).toFixed(1);
   const friendlyDate = (iso) => parseLocalDate(iso)?.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) || iso;
+  const subjects = () => [...new Set([...BASE_SUBJECTS, ...state.customSubjects, ...state.sessions.map((session) => session.subject)])].sort();
+  const festivalForDate = (iso) => {
+    const userFestival = state.festivals.find((festival) => festival.date === iso);
+    if (userFestival) return { name: userFestival.name, emoji: userFestival.emoji || "✨" };
+    if (YEAR_FESTIVALS[iso]) return YEAR_FESTIVALS[iso];
+    const monthDay = iso.slice(5);
+    return FIXED_FESTIVALS[monthDay] || null;
+  };
 
   function setRating(value) {
     selectedRating = value;
@@ -98,8 +140,15 @@
     const now = new Date();
     $("#header-date").textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     $("#today-label").textContent = "YOUR STUDY SPACE";
+    const name = state.profileName.trim();
+    $("main h1").innerHTML = `Welcome${name ? `, ${escapeHtml(name)}` : " back"}<span class="text-brand">.</span>`;
+    $("#profile-avatar").textContent = name ? name.charAt(0).toUpperCase() : "S";
+    document.querySelector(".profile-chip .text-sm").textContent = name ? `${name}'s study space` : "My study space";
+    document.querySelector(".profile-chip .text-xs").textContent = "Your progress, stored privately";
+    $("#welcome-screen-title").innerHTML = `${name ? `Welcome, ${escapeHtml(name)}!` : "A brighter way"}<br>${name ? "Ready to focus?" : "to make progress."}`;
     $("#goal-hours").value = state.goalHours;
     $("#exam-date").value = state.examDate || "";
+    renderFestivalWatermark();
     updateExamCountdown();
   }
 
@@ -128,9 +177,67 @@
 
     renderReadiness(weeklyHours, weakest);
     renderRevisionQueue();
+    renderCalendar();
     renderChart(weekly);
     renderAlerts(weeklyHours);
     renderCoach(weekly, weakest);
+  }
+
+  function renderFestivalWatermark() {
+    const festival = festivalForDate(today());
+    const banner = $("#festival-watermark");
+    banner.classList.toggle("hidden", !festival);
+    banner.innerHTML = festival ? `<span class="festival-watermark-art" aria-hidden="true">${festival.emoji}</span><span>${escapeHtml(festival.name)} · Happy celebrations!</span>` : "";
+    const splashFestival = $("#splash-festival");
+    splashFestival.classList.toggle("hidden", !festival);
+    splashFestival.innerHTML = festival ? `${festival.emoji} ${escapeHtml(festival.name)} today` : "";
+  }
+
+  function renderCalendar() {
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+    $("#calendar-month-label").textContent = calendarDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const cells = weekdays.map((day) => `<span class="calendar-weekday" role="columnheader">${day}</span>`);
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const sessionDates = new Set(state.sessions.map((session) => session.date));
+    const revisionDates = new Set();
+    state.sessions.filter((session) => Number(session.confidence) <= 2).forEach((session) => {
+      [1, 3, 7].forEach((interval) => revisionDates.add(addCalendarDays(session.date, interval)));
+    });
+    for (let blank = 0; blank < firstWeekday; blank += 1) cells.push('<span class="calendar-day empty" role="gridcell"></span>');
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const classes = ["calendar-day"];
+      if (iso === today()) classes.push("is-today");
+      if (sessionDates.has(iso)) classes.push("has-study");
+      if (revisionDates.has(iso)) classes.push("has-revision");
+      const festival = festivalForDate(iso);
+      if (festival) classes.push("has-festival");
+      const markers = `${sessionDates.has(iso) ? '<i class="day-mark study-mark"></i>' : ""}${revisionDates.has(iso) ? '<i class="day-mark revision-mark"></i>' : ""}`;
+      cells.push(`<button type="button" class="${classes.join(" ")}" role="gridcell" data-calendar-date="${iso}" aria-label="${escapeHtml(friendlyDate(iso))}${festival ? `, ${escapeHtml(festival.name)} festival` : ""}${sessionDates.has(iso) ? ", study session" : ""}">${festival ? `<span class="day-festival-emoji" aria-hidden="true">${festival.emoji}</span>` : ""}<span>${day}</span><span class="day-marks">${markers}</span></button>`);
+    }
+    $("#calendar-grid").innerHTML = cells.join("");
+    const monthFestivals = [];
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const festival = festivalForDate(iso);
+      if (festival && !monthFestivals.includes(festival.name)) monthFestivals.push(festival.name);
+    }
+    $("#calendar-festival-note").textContent = monthFestivals.length
+      ? `${monthFestivals.join(" · ")} highlighted this month. Add your own dates in Profile & settings.`
+      : "No curated festival dates this month. Add your own dates in Profile & settings.";
+  }
+
+  function renderSubjectSettings() {
+    $("#subject-settings-list").innerHTML = subjects().map((subject) => {
+      const removable = state.customSubjects.includes(subject);
+      return `<span class="subject-chip">${escapeHtml(subject)}${removable ? `<button type="button" data-remove-subject="${escapeHtml(subject)}" aria-label="Remove ${escapeHtml(subject)}">×</button>` : ""}</span>`;
+    }).join("");
+    $("#custom-festival-list").innerHTML = state.festivals.map((festival, index) =>
+      `<span class="custom-festival-chip">${escapeHtml(festival.emoji || "✨")} ${escapeHtml(festival.name)} · ${escapeHtml(friendlyDate(festival.date))}<button type="button" data-remove-festival="${index}" aria-label="Remove ${escapeHtml(festival.name)}">×</button></span>`
+    ).join("");
   }
 
   function addCalendarDays(iso, days) {
@@ -275,7 +382,7 @@
     state.sessions.forEach((session) => {
       if (!lastStudied.has(session.subject) || session.date > lastStudied.get(session.subject)) lastStudied.set(session.subject, session.date);
     });
-    const knownSubjects = new Set([...SUBJECTS, ...state.sessions.map((session) => session.subject)]);
+    const knownSubjects = new Set(subjects());
     const inactive = [...knownSubjects].map((subject) => {
       const last = lastStudied.get(subject);
       return { subject, days: last ? dayDifference(last, today()) : null };
@@ -318,9 +425,13 @@
 
   function renderFilters() {
     const selected = $("#subject-filter").value;
-    const subjects = [...new Set([...SUBJECTS, ...state.sessions.map((session) => session.subject)])].sort();
-    $("#subject-filter").innerHTML = '<option value="">All subjects</option>' + subjects.map((subject) => `<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join("");
-    if (subjects.includes(selected)) $("#subject-filter").value = selected;
+    const availableSubjects = subjects();
+    $("#subject-filter").innerHTML = '<option value="">All subjects</option>' + availableSubjects.map((subject) => `<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join("");
+    if (availableSubjects.includes(selected)) $("#subject-filter").value = selected;
+    const currentSubject = $("#session-subject").value;
+    $("#session-subject").innerHTML = '<option value="">Choose a subject</option>' + availableSubjects.map((subject) => `<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join("") + '<option value="other">＋ Add another…</option>';
+    if (availableSubjects.includes(currentSubject)) $("#session-subject").value = currentSubject;
+    else if (currentSubject === "other") $("#session-subject").value = "other";
   }
 
   function filteredSessions() {
@@ -362,6 +473,7 @@
     renderDashboard();
     renderHistory();
     renderHeader();
+    renderSubjectSettings();
   }
 
   function resetForm() {
@@ -383,7 +495,7 @@
     if (!session) return;
     $("#session-id").value = session.id;
     $("#session-date").value = session.date;
-    const known = SUBJECTS.includes(session.subject);
+    const known = subjects().includes(session.subject);
     $("#session-subject").value = known ? session.subject : "other";
     $("#other-subject-field").classList.toggle("hidden", known);
     $("#other-subject").value = known ? "" : session.subject;
@@ -516,7 +628,10 @@
 
   function clearStudyData() {
     if (!window.confirm("Clear every study session, weekly goal, and exam date? This cannot be undone.")) return;
-    state = { goalHours: 10, examDate: "", sessions: [] };
+    state = {
+      goalHours: 10, examDate: "", profileName: "", customSubjects: [],
+      reminders: { enabled: false, time: "18:00", lastSent: "" }, festivals: [], sessions: []
+    };
     persist();
     resetForm();
     $("#search-input").value = "";
@@ -526,6 +641,49 @@
     $("#filter-start").value = "";
     $("#filter-end").value = "";
     refresh();
+  }
+
+  function showSettings() {
+    $("#profile-name").value = state.profileName;
+    $("#reminder-enabled").checked = state.reminders.enabled;
+    $("#reminder-time").value = state.reminders.time;
+    renderSubjectSettings();
+    $("#settings-feedback").textContent = "";
+    $("#settings-dialog").showModal();
+  }
+
+  function closeSettings() {
+    if ($("#settings-dialog").open) $("#settings-dialog").close();
+  }
+
+  function maybeSendGoalReminder() {
+    if (!state.reminders.enabled || !("Notification" in window) || Notification.permission !== "granted") return;
+    const now = new Date();
+    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    if (currentTime < state.reminders.time || state.reminders.lastSent === today()) return;
+    const completed = state.sessions.filter((session) => withinWeek(session.date)).reduce((sum, session) => sum + Number(session.minutes), 0);
+    if (completed >= Number(state.goalHours) * 60) {
+      state.reminders.lastSent = today();
+      persist();
+      return;
+    }
+    const remaining = ((Number(state.goalHours) * 60 - completed) / 60).toFixed(1);
+    const options = {
+      body: `You have ${remaining} study hours left to reach your weekly goal. Start with one focused sprint.`,
+      icon: "./owl.svg",
+      badge: "./owl.svg",
+      tag: "studysprint-weekly-goal",
+      data: { url: "./#overview" }
+    };
+    if (navigator.serviceWorker?.controller) {
+      navigator.serviceWorker.ready.then((registration) => registration.showNotification("A gentle StudySprint reminder", options)).catch((error) => {
+        console.warn("Could not display the study reminder:", error);
+      });
+    } else {
+      new Notification("A gentle StudySprint reminder", options);
+    }
+    state.reminders.lastSent = today();
+    persist();
   }
 
   function bindEvents() {
@@ -567,6 +725,126 @@
     });
     $("#filter-start").addEventListener("change", renderHistory);
     $("#filter-end").addEventListener("change", renderHistory);
+    document.querySelectorAll("[data-open-settings]").forEach((button) => button.addEventListener("click", showSettings));
+    document.querySelectorAll("[data-close-settings]").forEach((button) => button.addEventListener("click", closeSettings));
+    $("#settings-dialog").addEventListener("click", (event) => {
+      if (event.target === $("#settings-dialog")) closeSettings();
+    });
+    $("#settings-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = $("#profile-name").value.trim();
+      if (!name) {
+        $("#settings-feedback").textContent = "Please enter your name.";
+        return;
+      }
+      if ($("#reminder-enabled").checked) {
+        if (!("Notification" in window)) {
+          $("#settings-feedback").textContent = "Notifications are not supported in this browser.";
+          return;
+        }
+        if (Notification.permission !== "granted") {
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") {
+            $("#settings-feedback").textContent = "Notification permission was not granted; reminders remain off.";
+            $("#reminder-enabled").checked = false;
+            return;
+          }
+        }
+      }
+      state.profileName = name;
+      state.reminders.enabled = $("#reminder-enabled").checked;
+      state.reminders.time = $("#reminder-time").value || "18:00";
+      try {
+        persist();
+        refresh();
+        $("#settings-feedback").textContent = "Settings saved on this device.";
+      } catch {
+        $("#settings-feedback").textContent = "Could not save settings. Check browser storage and try again.";
+      }
+    });
+    $("#subject-settings-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-subject]");
+      if (!button) return;
+      state.customSubjects = state.customSubjects.filter((subject) => subject !== button.dataset.removeSubject);
+      persist();
+      refresh();
+    });
+    $("#add-subject").addEventListener("click", () => {
+      const value = $("#new-subject").value.trim();
+      if (!value) {
+        $("#settings-feedback").textContent = "Enter a subject name first.";
+        return;
+      }
+      if (value.length > 40 || subjects().some((subject) => subject.toLowerCase() === value.toLowerCase())) {
+        $("#settings-feedback").textContent = value.length > 40 ? "Subject names must be 40 characters or fewer." : "That subject is already in your list.";
+        return;
+      }
+      state.customSubjects.push(value);
+      $("#new-subject").value = "";
+      persist();
+      refresh();
+      $("#settings-feedback").textContent = `${value} added to your subjects.`;
+    });
+    $("#add-festival").addEventListener("click", () => {
+      const name = $("#custom-festival-name").value.trim();
+      const date = $("#custom-festival-date").value;
+      if (!name || !parseLocalDate(date)) {
+        $("#settings-feedback").textContent = "Enter a festival name and a valid date.";
+        return;
+      }
+      state.festivals = state.festivals.filter((festival) => festival.date !== date);
+      state.festivals.push({ name, date, emoji: "✨" });
+      $("#custom-festival-name").value = "";
+      $("#custom-festival-date").value = "";
+      persist();
+      refresh();
+      $("#settings-feedback").textContent = `${name} added to your calendar.`;
+    });
+    $("#custom-festival-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-festival]");
+      if (!button) return;
+      state.festivals.splice(Number(button.dataset.removeFestival), 1);
+      persist();
+      refresh();
+    });
+    $("#calendar-prev").addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    $("#calendar-next").addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    $("#calendar-grid").addEventListener("click", (event) => {
+      const day = event.target.closest("[data-calendar-date]");
+      if (!day) return;
+      $("#session-date").value = day.dataset.calendarDate <= today() ? day.dataset.calendarDate : today();
+      $("#log-session").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("#privacy-link").addEventListener("click", () => $("#privacy-dialog").showModal());
+    document.querySelectorAll("[data-close-privacy]").forEach((button) => button.addEventListener("click", () => $("#privacy-dialog").close()));
+    $("#privacy-dialog").addEventListener("click", (event) => {
+      if (event.target === $("#privacy-dialog")) $("#privacy-dialog").close();
+    });
+    $("#exit-to-welcome").addEventListener("click", () => {
+      closeSettings();
+      $("#welcome-screen").classList.remove("welcome-hidden");
+    });
+    $("#enter-app").addEventListener("click", () => $("#welcome-screen").classList.add("welcome-hidden"));
+    $("#forget-profile").addEventListener("click", () => {
+      if (!window.confirm("Remove your profile, subjects, reminders, exam date and all study records from this browser?")) return;
+      state = {
+        goalHours: 10, examDate: "", profileName: "", customSubjects: [],
+        reminders: { enabled: false, time: "18:00", lastSent: "" }, festivals: [], sessions: []
+      };
+      persist();
+      closeSettings();
+      refresh();
+      $("#welcome-screen").classList.remove("welcome-hidden");
+    });
+    $("#calendar-grid").addEventListener("keydown", (event) => {
+      if (event.key === "Escape") $("#settings-dialog").close();
+    });
     $("#export-csv").addEventListener("click", exportCSV);
     $("#clear-all").addEventListener("click", clearStudyData);
     $("#load-demo").addEventListener("click", () => {
@@ -667,9 +945,11 @@
   $("#filter-end").max = today();
   $("#filter-start").max = today();
   $("#session-date").value = today();
+  $("#profile-name").value = state.profileName;
   bindEvents();
   refresh();
   formatTimer();
+  window.setInterval(maybeSendGoalReminder, 30_000);
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch((error) => {

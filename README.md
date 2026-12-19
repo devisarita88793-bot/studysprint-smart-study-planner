@@ -23,10 +23,15 @@ StudySprint is a responsive, mobile-first study planner that helps learners reco
 - **CSV report export** — download the complete study history as a spreadsheet-friendly CSV file.
 - **Progressive Web App support** — installable from supporting browsers with an app manifest, app icon, and offline service-worker cache.
 - **Judge-friendly demo controls** — load realistic demo data or clear every record with one explicit action.
+- **Personal welcome and owl identity** — opening the app begins at a branded welcome screen; set a display name in Profile & settings.
+- **Personal subjects** — choose from built-ins, add your own subjects, and use them in session logs.
+- **Goal notifications** — opt-in browser reminders at a chosen time while the app is open. Browser-only apps cannot deliver timed notifications while fully closed without a push service.
+- **Study calendar and festival watermark** — browse study/revision dates, see curated festival marks, add personal festival dates, and see the celebration watermark on that date.
+- **Privacy and local profile controls** — read the local-data policy, exit to the welcome screen, or remove profile and records from this browser.
 
 ## Editing and customizing this app
 
-Anjali keeps full source control through the public GitHub repository below. All source files can be downloaded, edited locally, or changed directly on GitHub.
+The source is public in the GitHub repository below. To make it your own, use GitHub’s **Fork** button to create a copy under your account, then edit that copy or clone it to your computer.
 
 - Edit visible text in `index.html`.
 - Change colors, spacing, cards and mobile layout in `style.css`.
@@ -34,7 +39,7 @@ Anjali keeps full source control through the public GitHub repository below. All
 - Add or replace screenshots in `screenshots/`.
 - Update the app title and offline settings in `manifest.json`.
 
-After a GitHub edit, the Pages workflow redeploys the app automatically. GitHub is the source of truth, and each visitor's study records remain separate inside that visitor's own browser `localStorage`.
+After GitHub Pages is enabled for your fork, the Pages workflow redeploys the app automatically. Each visitor's study records remain separate inside that visitor's own browser `localStorage`.
 
 ## Competition requirement checklist
 
@@ -50,6 +55,8 @@ After a GitHub edit, the Pages workflow redeploys the app automatically. GitHub 
 | Privacy | Fictional sample data only; no login, account, API key or backend. |
 | PWA | Installable manifest and offline service worker on supported browsers. |
 | Export | Complete session history exported as CSV. |
+| Profile and reminders | Editable local display name, custom subjects, permission-based in-app goal notifications. |
+| Calendar and privacy | Study/revision calendar, configurable festival dates, privacy details, local-data removal. |
 
 ## Getting started
 
@@ -60,7 +67,7 @@ After a GitHub edit, the Pages workflow redeploys the app automatically. GitHub 
 ## Submission links
 
 - **Repository:** https://github.com/devisarita88793-bot/studysprint-smart-study-planner
-- **Live preview:** configure GitHub Pages from **Settings → Pages → Source: GitHub Actions**. The included workflow will deploy `main` automatically.
+- **Live preview:** https://devisarita88793-bot.github.io/studysprint-smart-study-planner/ (available after GitHub Pages is enabled for the repository).
 
 The page loads Tailwind CSS, Google Fonts, and Chart.js from their public CDNs, so an internet connection is needed for those assets. Core data entry and storage are handled locally in the browser.
 
@@ -72,23 +79,32 @@ The page loads Tailwind CSS, Google Fonts, and Chart.js from their public CDNs, 
 - `manifest.json` — PWA name, colors, start URL, and icon metadata.
 - `sw.js` — offline asset caching and install support.
 - `icon.svg` — app icon for browser and PWA surfaces.
+- `owl.svg` — StudySprint owl brand illustration and app icon.
 - `README.md` — project documentation.
 
 ## Screenshots
 
+| Desktop welcome | Mobile welcome (360px) |
+| --- | --- |
+| ![Desktop welcome screen](screenshots/welcome-desktop.png) | ![Mobile welcome screen](screenshots/welcome-mobile.png) |
+
 | Desktop dashboard | Mobile dashboard |
 | --- | --- |
-| ![Desktop dashboard](screenshots/desktop.png) | ![Mobile dashboard](screenshots/mobile.png) |
+| ![Desktop dashboard](screenshots/dashboard-desktop.png) | ![Mobile dashboard](screenshots/dashboard-mobile.png) |
 
-Screenshots show the same fictional demo dataset and are captured at 1440px desktop and 360px mobile widths.
+Screenshots use the fictional sample study records. The welcome preview may show the profile name entered in the local browser; a new visitor can set their own name in Profile & settings.
 
 ## Libraries and tools
 
 - **Tailwind CSS** — utility CSS framework, loaded through the CDN.
 - **Chart.js** — interactive study-time bar chart, loaded through the CDN.
-- **Vanilla JavaScript / HTML5 / CSS** — app logic, semantic structure, and responsive custom styling.
+- **Google Fonts** — DM Sans and Manrope typography, loaded through Google Fonts CDN with system-font fallbacks.
+- **Vanilla JavaScript / HTML5 / CSS / SVG** — app logic, semantic structure, responsive styling and owl artwork.
+- **Service Worker and Web App Manifest** — browser-standard APIs for offline caching and installation.
+- **GitHub Actions** — automated GitHub Pages deployment workflow (requires Pages to be enabled for the repository).
+- **Playwright** — browser interaction, responsive and feature verification.
 - **AI assistance** — GitHub Copilot was used to help create and refine the application.
 
 ## Privacy and storage
 
-All session records, the weekly goal, and the exam date are stored in the browser's `localStorage` under the `studysprint-data-v1` key. No data is sent to a server. Clearing the browser's site data will remove saved sessions; use **Reset Sample Data** to return to the included starter dataset.
+All session records, the weekly goal, profile name, chosen subjects, festival dates and exam date are stored in the browser's `localStorage` under the `studysprint-data-v1` key. No data is sent to a StudySprint server. Clearing the browser's site data will remove saved profile/session data; use **Forget profile and local data** to remove it from within the app, or **Reset Sample Data** to return to the included starter dataset.

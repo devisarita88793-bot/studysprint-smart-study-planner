@@ -523,10 +523,11 @@ tbody tr:hover { background: #fbfaff; }
 }
 @media (max-width: 1099px) {
   .main-content { padding-bottom: 100px; }
-  .mobile-nav { position: fixed; z-index: 20; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 8px; border: 1px solid #e8e6f4; border-radius: 17px; background: rgba(255,255,255,.94); box-shadow: 0 10px 35px rgba(30, 27, 62, .15); backdrop-filter: blur(16px); }
+  .mobile-nav { position: fixed; z-index: 20; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 8px; border: 1px solid #e8e6f4; border-radius: 17px; background: rgba(255,255,255,.94); box-shadow: 0 10px 35px rgba(30, 27, 62, .15); backdrop-filter: blur(16px); }
   .mobile-nav-link { display: flex; min-height: 48px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 11px; color: #8c8b9d; font-size: 9px; font-weight: 700; text-decoration: none; }
   .mobile-nav-link span { font-size: 17px; line-height: 1; }
   .mobile-nav-link:hover, .mobile-nav-link.active { background: #f0edff; color: #6554dc; }
+  button.mobile-nav-link { border: 0; background-color: transparent; cursor: pointer; font-family: inherit; }
 }
 @media (max-width: 639px) {
   .competitive-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
@@ -589,7 +590,8 @@ tbody tr:hover { background: #fbfaff; }
   .topbar-cta { padding: 0 7px; font-size: 9px; }
   .today-pill { display: none; }
   .topbar-actions { gap: 4px; }
-  .topbar-actions .icon-button { display: none; }
+  .topbar-actions .icon-button:not(.settings-trigger) { display: none; }
+  .settings-trigger { min-width: 34px !important; padding: 0 !important; }
   .welcome-copy h2 { font-size: 28px; }
   .welcome-banner { padding-right: 17px; padding-left: 18px; }
   .welcome-description { max-width: 255px; font-size: 10px; }
@@ -732,6 +734,185 @@ tbody tr:hover { background: linear-gradient(90deg, #faf8ff, #fffaf4); }
 .mobile-nav-link.active {
   background: linear-gradient(145deg, #eeeaff, #fff1e4);
   color: #6253d7;
+}
+.brand-owl { width: 37px; height: 37px; object-fit: contain; filter: drop-shadow(0 5px 9px #30246b28); }
+.settings-nav { width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
+.settings-trigger { color: #7564db; }
+.welcome-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 16% 16%, #f6c88058, transparent 22rem),
+    radial-gradient(circle at 87% 78%, #8d7af449, transparent 27rem),
+    linear-gradient(140deg, #f8f2ff 0%, #fff8f0 48%, #edf8f7 100%);
+  transition: opacity .4s ease, visibility .4s ease;
+}
+.welcome-screen.welcome-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+.welcome-screen-glow { position: fixed; top: 50%; left: 50%; width: min(94vw, 780px); aspect-ratio: 1; border-radius: 50%; background: #fff9; filter: blur(65px); transform: translate(-50%, -50%); }
+.welcome-screen-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(100%, 480px);
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 32px 26px;
+  border: 1px solid #ffffffd9;
+  border-radius: 30px;
+  background: rgba(255,255,255,.8);
+  box-shadow: 0 28px 80px rgba(70, 55, 139, .16), inset 0 1px #fff;
+  text-align: center;
+  backdrop-filter: blur(18px);
+}
+.welcome-logo-frame {
+  display: grid;
+  width: 152px;
+  height: 152px;
+  place-items: center;
+  border: 1px solid #e8e1ff;
+  border-radius: 45px;
+  background: linear-gradient(145deg, #f1ecff, #fff4e6);
+  box-shadow: 0 15px 34px #6150be24;
+  animation: owl-float 3.5s ease-in-out infinite;
+}
+.welcome-owl { width: 138px; height: 138px; object-fit: contain; }
+.splash-festival {
+  margin-top: 15px;
+  padding: 7px 12px;
+  border: 1px solid #f1dfbd;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fff4dc, #fff7ec);
+  color: #a76e2c;
+  font-size: 10px;
+  font-weight: 800;
+}
+.splash-festival.hidden { display: none; }
+.welcome-screen-kicker { margin: 24px 0 10px; color: #7669cb; font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+.welcome-screen-card h1 { margin: 0; color: #282342; font-size: clamp(32px, 7vw, 45px); font-weight: 800; letter-spacing: -.06em; line-height: 1.08; }
+.welcome-screen-copy { max-width: 300px; margin: 14px 0 21px; color: #77768d; font-size: 13px; line-height: 1.65; }
+.welcome-enter {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #6654dc, #9271e6 70%, #e79c69);
+  box-shadow: 0 9px 22px #7059d543;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.welcome-enter:hover { box-shadow: 0 13px 28px #7059d55c; transform: translateY(-2px); }
+.welcome-settings { margin-top: 12px; padding: 8px 12px; border: 0; background: transparent; color: #7466c9; font-size: 11px; font-weight: 700; cursor: pointer; }
+.welcome-screen-foot { margin-top: 20px; color: #a09caf; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+@keyframes owl-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+.settings-dialog, .privacy-dialog {
+  width: min(100% - 28px, 510px);
+  max-height: min(88dvh, 760px);
+  padding: 24px;
+  border: 1px solid #eee9fa;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #fff 0%, #fffaf5 100%);
+  box-shadow: 0 28px 90px #2920443d;
+  color: #302d49;
+}
+.settings-dialog::backdrop, .privacy-dialog::backdrop { background: #211a3a88; backdrop-filter: blur(5px); }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.dialog-heading h2 { margin: 0; font-family: Manrope, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+.dialog-heading .eyebrow { color: #8d7be3; }
+.dialog-close { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #ece9f4; border-radius: 10px; background: #fff; color: #756d8d; font-size: 22px; cursor: pointer; }
+.settings-label { display: block; margin: 14px 0 7px; color: #55526b; font-size: 11px; font-weight: 800; }
+.settings-input { width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid #e9e6f0; border-radius: 10px; background: #fff; color: #302d49; font-size: 12px; }
+.settings-input:focus { border-color: #9e91ec; outline: 3px solid #8a7ae51e; }
+.subject-settings-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.subject-chip, .custom-festival-chip { display: inline-flex; min-height: 30px; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid #e8e2fa; border-radius: 99px; background: #f6f3ff; color: #5e51bb; font-size: 10px; font-weight: 700; }
+.subject-chip button, .custom-festival-chip button { display: grid; width: 18px; height: 18px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #a6505b; font-size: 14px; cursor: pointer; }
+.add-subject-row { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+.add-subject-row .settings-input { flex: 1; }
+.add-subject-row input[type="date"] { max-width: 142px; padding: 0 6px; font-size: 10px; }
+.add-subject-row .button { min-height: 38px; padding: 0 11px; white-space: nowrap; }
+.custom-festival-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.custom-festival-chip { background: #fff6e9; border-color: #f3e0c3; color: #91642f; }
+.reminder-setting { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid #ebe7f5; border-radius: 11px; background: #fff; }
+.reminder-setting input { width: 17px; height: 17px; accent-color: #6957e8; }
+.reminder-setting div { display: flex; flex-direction: column; gap: 4px; }
+.reminder-setting strong { color: #4a465f; font-size: 11px; }
+.reminder-setting span, .settings-privacy-note { color: #89869b; font-size: 10px; line-height: 1.5; }
+.reminder-time { margin-top: 8px; }
+.settings-feedback { min-height: 16px; margin: 6px 0; color: #16896a; font-size: 10px; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.settings-actions .button { min-height: 39px; }
+.privacy-box { padding: 14px; border: 1px solid #e8e4f1; border-radius: 13px; background: #faf9fc; }
+.privacy-box h3 { margin: 0 0 6px; font-size: 12px; }
+.privacy-box p, .privacy-dialog p { color: #77758b; font-size: 11px; line-height: 1.65; }
+.privacy-link { margin: 4px 11px 0 0; padding: 0; border: 0; background: transparent; color: #6758d4; font-size: 10px; font-weight: 800; cursor: pointer; }
+.privacy-link.danger-link { color: #c45159; }
+.festival-watermark {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(56%, 300px);
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 1px solid #ffffff45;
+  border-radius: 99px;
+  background: #fff9;
+  color: #49397f;
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px #211a3a20;
+  backdrop-filter: blur(9px);
+}
+.festival-watermark.hidden { display: none; }
+.festival-watermark-art { position: absolute; right: 9px; opacity: .14; font-size: 36px; }
+.calendar-section { margin-top: 16px; border-top: 3px solid #ecae64; background: linear-gradient(145deg, #fff, #fffaf2); }
+.calendar-controls { display: flex; align-items: center; gap: 10px; }
+.calendar-controls strong { min-width: 115px; color: #524d6c; font-size: 11px; text-align: center; }
+.calendar-controls button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #ebe6f3; border-radius: 9px; background: #fff; color: #6b59d1; font-size: 21px; cursor: pointer; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 13px; margin: 17px 0 12px; color: #858197; font-size: 9px; }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.calendar-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.legend-study { background: #39b898; }
+.legend-festival { background: #eea34f; }
+.legend-revision { background: #7561df; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.calendar-weekday { padding: 5px 0; color: #9995a8; font-size: 9px; font-weight: 800; text-align: center; }
+.calendar-day { position: relative; display: flex; min-height: 47px; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid #f0edf4; border-radius: 10px; background: #fff; color: #57536d; font-size: 11px; cursor: pointer; }
+.calendar-day.empty { border-color: transparent; background: transparent; }
+.calendar-day.is-today { border-color: #7463dd; box-shadow: inset 0 0 0 1px #7463dd; color: #5946cd; font-weight: 900; }
+.calendar-day.has-study { background: linear-gradient(160deg, #f0fbf7, #fff); }
+.calendar-day.has-festival { border-color: #f2d9b8; background: linear-gradient(145deg, #fff6e8, #fff); color: #aa712d; font-weight: 800; }
+.calendar-day.has-revision { box-shadow: inset 0 -3px #7865e5; }
+.day-festival-emoji { font-size: 10px; line-height: 1; }
+.day-marks { display: flex; height: 4px; gap: 3px; }
+.day-mark { width: 4px; height: 4px; border-radius: 50%; }
+.study-mark { background: #35b18f; }
+.revision-mark { background: #7865e5; }
+.festival-note { min-height: 15px; margin-top: 12px; color: #8a8497; font-size: 10px; }
+@media (max-width: 639px) {
+  .welcome-screen { padding: 16px; }
+  .welcome-screen-card { padding: 26px 22px 22px; border-radius: 25px; }
+  .welcome-logo-frame { width: 132px; height: 132px; border-radius: 40px; }
+  .welcome-owl { width: 120px; height: 120px; }
+  .welcome-screen-kicker { margin-top: 20px; }
+  .settings-dialog, .privacy-dialog { padding: 19px; }
+  .add-subject-row input[type="date"] { max-width: 126px; }
+  .calendar-day { min-height: 42px; border-radius: 8px; font-size: 10px; }
+  .festival-watermark { top: 9px; right: 9px; font-size: 8px; }
 }
 @media (max-width: 639px) {
   .topbar { flex-wrap: nowrap; }

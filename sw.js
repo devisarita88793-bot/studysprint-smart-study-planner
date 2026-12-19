@@ -1,11 +1,12 @@
-const CACHE_NAME = "studysprint-v3";
+const CACHE_NAME = "studysprint-v7";
 const APP_FILES = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./owl.svg"
 ];
 
 self.addEventListener("install", (event) => {
