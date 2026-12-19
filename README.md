@@ -24,6 +24,18 @@ StudySprint is a responsive, mobile-first study planner that helps learners reco
 - **Progressive Web App support** — installable from supporting browsers with an app manifest, app icon, and offline service-worker cache.
 - **Judge-friendly demo controls** — load realistic demo data or clear every record with one explicit action.
 
+## Editing and customizing this app
+
+Anjali keeps full source control through the public GitHub repository below. All source files can be downloaded, edited locally, or changed directly on GitHub.
+
+- Edit visible text in `index.html`.
+- Change colors, spacing, cards and mobile layout in `style.css`.
+- Change data rules, calculations and storage in `script.js`.
+- Add or replace screenshots in `screenshots/`.
+- Update the app title and offline settings in `manifest.json`.
+
+After a GitHub edit, the Pages workflow redeploys the app automatically. GitHub is the source of truth, and each visitor's study records remain separate inside that visitor's own browser `localStorage`.
+
 ## Competition requirement checklist
 
 | Area | Implementation |
